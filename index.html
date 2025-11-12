@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>Emotional Vent Space — Vanilla CSS</title>
+  <style>
+    /* =====================
+       1) THEME & RESET
+       ===================== */
+    :root {
+      --bg: #0f172a;           /* slate-900 */
+      --bg-accent: #111a33;    /* slightly lighter */
+      --panel: #0b1224;        /* card base */
+      --text: #e5e7eb;         /* slate-200 */
+      --muted: #9aa4b2;        /* slate-400 */
+      --primary: #a5b4fc;      /* indigo-300 for dark headings */
+      --primary-strong: #6366f1;/* indigo-500 */
+      --border: #1f2a44;       /* slate-800 */
+      --danger: #ef4444;       /* red-500 */
+      --warning: #f59e0b;      /* amber-500 */
+      --success: #22c55e;      /* green-500 */
+      --ring: rgba(99,102,241,.45);
+      --shadow: rgba(0,0,0,.35);
+    }
+    /* Pastel light theme */
+    .theme-light {
+      --bg: #f6f7fb;
+      --bg-accent: #eef1fb;
+      --panel: #ffffff;
+      --text: #0f172a;         /* dark text for light mode */
+      --muted: #374151;        /* darker muted for contrast */
+      --primary: #6d28d9;      /* violet-700 for headings on light */
+      --primary-strong: #7c3aed;
+      --border: #e5e7eb;
+      --danger: #dc2626;
+      --warning: #d97706;
+      --success: #16a34a;
+      --ring: rgba(124,58,237,.35);
+      --shadow: rgba(2,6,23,.1);
+    }
+
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+      background:
+        radial-gradient(1100px 600px at 50% -150px, rgba(99,102,241,.18), transparent),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+    img, svg { display: block; }
+    button { font: inherit; cursor: pointer; }
+    a { color: inherit; }
+
+    /* =====================
+       2) LAYOUT
+       ===================== */
+    .container {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 2rem 1rem 3rem;
+    }
+    header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    h1 {
+      margin: 0 0 .25rem 0;
+      font-weight: 700;
+      font-size: clamp(1.6rem, 2.5vw + 1rem, 2.2rem);
+      letter-spacing: -0.01em;
+      color: var(--primary);
+    }
+    .subtitle { color: var(--muted); margin: 0; }
+
+    .toolbar { display: flex; gap: .5rem; align-items: center; }
+    .chip { border: 1px solid var(--border); color: var(--muted); padding: .35rem .6rem; border-radius: .75rem; font-size: .85rem; }
+
+    .card {
+      background: color-mix(in oklab, var(--panel) 88%, transparent);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: 0 10px 30px var(--shadow);
+    }
+    .card.pad { padding: 1rem; }
+
+    /* =====================
+       3) FORM / COMPOSER
+       ===================== */
+    .composer { position: relative; margin-bottom: 1rem; }
+    .composer h2 { font-size: 1.05rem; margin: .25rem 0 0; color: var(--primary); }
+    .row { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; }
+    label { font-size: .9rem; color: var(--muted); }
+
+    textarea {
+      width: 100%;
+      min-height: 120px;
+      resize: vertical;
+      border-radius: 14px;
+      background: color-mix(in oklab, var(--bg) 80%, #000 0%);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: .9rem 1rem;
+      outline: none;
+      transition: box-shadow .2s, border-color .2s, background .2s;
+    }
+    textarea::placeholder { color: #98a2b3; }
+    textarea:focus { border-color: var(--primary-strong); box-shadow: 0 0 0 3px var(--ring); }
+
+    .controls { display: flex; gap: .5rem; align-items: center; margin-top: .5rem; }
+    .btn {
+      border: 1px solid var(--border);
+      background: color-mix(in oklab, var(--bg-accent) 86%, transparent);
+      color: var(--text);
+      padding: .6rem .9rem;
+      border-radius: 12px;
+      font-weight: 600;
+      transition: transform .05s ease, background .2s ease, border-color .2s ease;
+    }
+    .btn:hover { background: color-mix(in oklab, var(--bg-accent) 92%, transparent); }
+    .btn:active { transform: scale(.99); }
+    .btn.primary { background: var(--primary-strong); color: white; border-color: var(--primary-strong); box-shadow: 0 8px 20px rgba(79,70,229,.35); }
+    .btn.primary:hover { filter: brightness(1.05); }
+
+    .counter { font-variant-numeric: tabular-nums; color: var(--muted); font-size: .9rem; margin-left: auto; }
+    .counter.warn { color: var(--warning); font-weight: 600; }
+    .counter.err { color: var(--danger); font-weight: 700; }
+
+    .picker { position: relative; }
+    /* Open UPWARD so it doesn't cover the Clear button below */
+    .emoji-grid {
+      position: absolute; bottom: 110%; left: 0; top: auto;
+      display: grid; grid-template-columns: repeat(8, 1.8rem); gap: .25rem;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      padding: .6rem; border-radius: 14px; box-shadow: 0 10px 30px var(--shadow);
+      z-index: 20; /* sit above composer but not the next row */
+    }
+    .emoji-grid[hidden] { display: none; }
+    .emoji-grid button { background: transparent; border: 0; font-size: 1.1rem; line-height: 1.2; padding: .25rem; border-radius: 8px; }
+    .emoji-grid button:hover { background: color-mix(in oklab, var(--bg-accent) 92%, transparent); }
+
+    .note { margin-top: .5rem; color: var(--muted); font-size: .8rem; }
+
+    /* =====================
+       4) FEED
+       ===================== */
+    .feed { margin-top: 1rem; display: grid; gap: .75rem; }
+    .empty { text-align: center; color: var(--muted); font-style: italic; padding: 2.25rem 0; }
+
+    .post { padding: .9rem 1rem; border-radius: 16px; border: 1px solid var(--border); background: color-mix(in oklab, var(--panel) 90%, transparent); animation: fade .25s ease-out; }
+    .post .top { display: flex; gap: .75rem; align-items: flex-start; }
+    .avatar { height: 34px; width: 34px; border-radius: 50%; background: linear-gradient(135deg, var(--primary-strong), var(--primary)); box-shadow: 0 0 0 2px color-mix(in oklab, var(--bg) 80%, transparent); flex-shrink: 0; }
+    .content { flex: 1; min-width: 0; }
+    .text { white-space: pre-wrap; word-wrap: break-word; color: var(--text); }
+    .meta { display: flex; gap: .5rem; justify-content: space-between; align-items: center; margin-top: .45rem; color: var(--muted); font-size: .82rem; }
+
+    .reactions { display: flex; gap: .35rem; }
+    .react-btn { border: 1px solid var(--border); background: transparent; color: var(--muted); padding: .25rem .45rem; border-radius: 10px; font-size: .9rem; }
+    .react-btn:hover { background: color-mix(in oklab, var(--bg-accent) 92%, transparent); }
+
+    @keyframes fade { from { opacity: 0; transform: translateY(6px);} to { opacity: 1; transform: translateY(0);} }
+
+    /* =====================
+       5) UTIL / RESPONSIVE
+       ===================== */
+    .row.stack { flex-direction: column; align-items: stretch; }
+    @media (max-width: 640px){
+      .toolbar { flex-wrap: wrap; }
+      .counter { margin-left: 0; }
+    }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+    .toast { position: fixed; top: 14px; right: 14px; z-index: 50; display: none; }
+    .toast .bubble { background: color-mix(in oklab, var(--panel) 95%, transparent); border: 1px solid var(--border); color: var(--text); padding: .6rem .85rem; border-radius: 12px; box-shadow: 0 10px 25px var(--shadow); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Emotional Vent Space</h1>
+        <p class="subtitle">A safe, anonymous place to share your thoughts and feelings.</p>
+      </div>
+      <div class="toolbar">
+        <span class="chip" title="Your posts are stored only in your browser">Local-only</span>
+        <button id="toggleTheme" class="btn" aria-pressed="true" title="Toggle theme">🌙</button>
+      </div>
+    </header>
+
+    <section class="card pad composer" aria-label="Share your thoughts">
+      <h2>Share Your Thoughts</h2>
+      <div class="row stack" style="margin-top:.5rem">
+        <label for="msg">Your message</label>
+        <textarea id="msg" name="msg" maxlength="280" placeholder="What's on your mind?..." aria-describedby="limits"></textarea>
+        <div id="limits" class="note">Be kind • Stay anonymous • Max 280 characters</div>
+      </div>
+
+      <div class="controls" role="group" aria-label="Composer controls">
+        <div class="picker">
+          <button id="emojiToggle" class="btn" type="button" aria-expanded="false" aria-controls="emojiGrid">😀 Emoji</button>
+          <div id="emojiGrid" class="emoji-grid" hidden>
+            <!-- A small, soothing set -->
+            <button type="button">😀</button><button type="button">🙂</button><button type="button">😊</button><button type="button">🥲</button>
+            <button type="button">😌</button><button type="button">🤍</button><button type="button">🌿</button><button type="button">✨</button>
+            <button type="button">🤗</button><button type="button">🙏</button><button type="button">💪</button><button type="button">🌧️</button>
+            <button type="button">🌤️</button><button type="button">🌙</button><button type="button">🌸</button><button type="button">🫶</button>
+          </div>
+        </div>
+        <button id="submit" class="btn primary" type="button">Post Anonymously</button>
+        <span id="counter" class="counter">280</span>
+      </div>
+
+      <p id="nudge" class="note" hidden>If you're feeling overwhelmed or unsafe, consider reaching out to local support resources or a trusted person.</p>
+      <div id="live" class="sr-only" aria-live="polite"></div>
+    </section>
+
+    <div class="controls" style="margin-top: .75rem;">
+      <button id="clear" class="btn" type="button">Clear</button>
+      <button id="export" class="btn" type="button">Export (.json)</button>
+      <span class="note" style="margin-left:auto">No data leaves your browser</span>
+    </div>
+
+    <section aria-label="Recent vents" style="margin-top:1rem">
+      <h2 class="sr-only">Recent Vents</h2>
+      <div id="feed" class="feed">
+        <p id="empty" class="empty">No messages yet. Be the first to share.</p>
+      </div>
+    </section>
+  </div>
+
+  <div id="toast" class="toast"><div class="bubble" id="toastText">Message posted successfully!</div></div>
+
+  <script>
+    // ============================
+    //  Vanilla CSS/JS implementation
+    // ============================
+    const STORAGE_KEY = 'ventSpaceMessagesVanillaV1';
+    const MAX = 280;
+
+    // Moderation list (demo-level). You can tweak freely.
+    const BLOCKED = [
+      /\bkill\b/i,
+      /\bhate\b/i,
+      /\bslur\b/i,
+      /\bidiot\b/i,
+      /\btrash\b/i,
+      /\bdie\b/i
+    ];
+
+    const els = {
+      msg: document.getElementById('msg'),
+      submit: document.getElementById('submit'),
+      counter: document.getElementById('counter'),
+      nudge: document.getElementById('nudge'),
+      feed: document.getElementById('feed'),
+      empty: document.getElementById('empty'),
+      live: document.getElementById('live'),
+      clear: document.getElementById('clear'),
+      export: document.getElementById('export'),
+      importFile: document.getElementById('importFile'),
+      toast: document.getElementById('toast'),
+      toastText: document.getElementById('toastText'),
+      emojiToggle: document.getElementById('emojiToggle'),
+      emojiGrid: document.getElementById('emojiGrid'),
+      toggleTheme: document.getElementById('toggleTheme')
+    };
+
+    // Theme toggle (light/dark via class on body)
+    (function initTheme(){
+      const stored = localStorage.getItem('theme-vent-vanilla');
+      if (stored === 'light') document.body.classList.add('theme-light');
+      els.toggleTheme.textContent = document.body.classList.contains('theme-light') ? '☀️' : '🌙';
+    })();
+    els.toggleTheme.addEventListener('click', () => {
+      document.body.classList.toggle('theme-light');
+      const light = document.body.classList.contains('theme-light');
+      localStorage.setItem('theme-vent-vanilla', light ? 'light' : 'dark');
+      els.toggleTheme.textContent = light ? '☀️' : '🌙';
+    });
+
+    // Helpers
+    const fmt = (iso) => new Date(iso).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
+    const harmful = (text) => BLOCKED.some(rx => rx.test(text));
+    const save = (arr) => localStorage.setItem(STORAGE_KEY, JSON.stringify(arr));
+    const load = () => { try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || []; } catch { return []; } };
+
+    function toast(text){
+      els.toastText.textContent = text;
+      els.toast.style.display = 'block';
+      setTimeout(() => { els.toast.style.display = 'none'; }, 2000);
+    }
+
+    function reactionButton(emoji, count, onClick){
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'react-btn';
+      b.textContent = `${emoji} ${count}`;
+      b.addEventListener('click', onClick);
+      return b;
+    }
+
+    function postCard(item){
+      const root = document.createElement('article');
+      root.className = 'post';
+
+      const top = document.createElement('div');
+      top.className = 'top';
+
+      const avatar = document.createElement('div');
+      avatar.className = 'avatar';
+
+      const content = document.createElement('div');
+      content.className = 'content';
+
+      const text = document.createElement('p');
+      text.className = 'text';
+      text.textContent = item.content;
+
+      const meta = document.createElement('div');
+      meta.className = 'meta';
+
+      const time = document.createElement('span');
+      time.textContent = fmt(item.timestamp);
+
+      const reactions = document.createElement('div');
+      reactions.className = 'reactions';
+
+      const r = item.reactions || { '🤍': 0, '🤗': 0, '🫶': 0, '✨': 0 };
+
+      const update = () => {
+        reactions.innerHTML = '';
+        Object.entries(r).forEach(([emo, cnt]) => {
+          reactions.appendChild(reactionButton(emo, cnt, () => {
+            r[emo] = (r[emo] || 0) + 1;
+            item.reactions = r;
+            persistReaction(item);
+            update();
+          }));
+        });
+      };
+      update();
+
+      meta.appendChild(time);
+      meta.appendChild(reactions);
+      content.appendChild(text);
+      content.appendChild(meta);
+      top.appendChild(avatar);
+      top.appendChild(content);
+      root.appendChild(top);
+      return root;
+    }
+
+    function persistReaction(item){
+      const items = load();
+      const idx = items.findIndex(i => i.id === item.id);
+      if (idx > -1){ items[idx] = item; save(items); }
+    }
+
+    function renderAll(){
+      const items = load();
+      els.feed.innerHTML = '';
+      if (!items.length){ els.empty.removeAttribute('hidden'); els.feed.appendChild(els.empty); return; }
+      els.empty.setAttribute('hidden','');
+      for (const it of items){ els.feed.appendChild(postCard(it)); }
+    }
+
+    // Initial render
+    renderAll();
+
+    // Character counter + gentle nudge
+    els.msg.addEventListener('input', () => {
+      const remaining = MAX - els.msg.value.length;
+      els.counter.textContent = remaining;
+      els.counter.className = 'counter' + (remaining <= 0 ? ' err' : remaining <= 20 ? ' warn' : '');
+      const m = els.msg.value.toLowerCase();
+      const maybe = /(alone|overwhelmed|hopeless|hurt|self-harm|suicide)/.test(m);
+      els.nudge.hidden = !maybe;
+    });
+
+    // Emoji picker: show ONLY when the button is clicked; toggle on/off; no auto-close
+    els.emojiToggle.addEventListener('click', () => {
+      const isHidden = els.emojiGrid.hasAttribute('hidden');
+      if (isHidden) {
+        els.emojiGrid.removeAttribute('hidden'); // show on click
+        els.emojiToggle.setAttribute('aria-expanded', 'true');
+      } else {
+        els.emojiGrid.setAttribute('hidden', ''); // hide on second click
+        els.emojiToggle.setAttribute('aria-expanded', 'false');
+      }
+    });
+
+    els.emojiGrid.addEventListener('click', (e) => {
+      if (e.target.tagName === 'BUTTON'){
+        const emo = e.target.textContent;
+        const start = els.msg.selectionStart || els.msg.value.length;
+        const end = els.msg.selectionEnd || els.msg.value.length;
+        const val = els.msg.value;
+        els.msg.value = val.slice(0, start) + emo + val.slice(end);
+        els.msg.dispatchEvent(new Event('input')); // update counter
+        els.msg.focus();
+      }
+    });
+
+    // Submit
+    els.submit.addEventListener('click', () => {
+      const content = (els.msg.value || '').trim();
+      if (!content){ toast('Message cannot be empty'); return; }
+      if (harmful(content)){ toast('Please remove harmful language and try again'); return; }
+      const now = new Date().toISOString();
+      const item = { id: Math.random().toString(36).slice(2), content, timestamp: now, reactions: { '🤍': 0, '🤗': 0, '🫶': 0, '✨': 0 } };
+      const items = load();
+      items.unshift(item);
+      save(items);
+      // Visual
+      els.empty.setAttribute('hidden','');
+      els.feed.insertBefore(postCard(item), els.feed.firstChild);
+      els.msg.value = '';
+      els.counter.textContent = MAX;
+      els.counter.className = 'counter';
+      els.nudge.hidden = true;
+      els.live.textContent = 'Message posted successfully';
+      toast('Message posted successfully');
+    });
+
+    // Clear
+    document.getElementById('clear').addEventListener('click', () => {
+      if (!confirm('Clear all messages from this device? This cannot be undone.')) return;
+      localStorage.removeItem(STORAGE_KEY);
+      renderAll();
+      toast('Feed cleared');
+    });
+
+    // Export / Import
+    els.export.addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(load(), null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = 'vent-space-export.json'; a.click(); URL.revokeObjectURL(url);
+    });
+    els.importFile.addEventListener('change', async (e) => {
+      const f = e.target.files?.[0]; if (!f) return;
+      try {
+        const text = await f.text();
+        const data = JSON.parse(text);
+        if (!Array.isArray(data)) throw new Error('Invalid format');
+        save(data);
+        renderAll();
+        toast('Import successful');
+      } catch (err){ toast('Import failed: invalid file'); }
+      e.target.value = '';
+    });
+  </script>
+</body>
+</html>
